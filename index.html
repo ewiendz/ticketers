@@ -1503,7 +1503,6 @@
                 }
                 const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
                 showToast('Mengarahkan ke halaman login Google...', 'info');
-                // Gunakan window.top jika berada di dalam iframe, fallback ke tab baru
                 try {
                     if (window.top && window.top !== window.self) {
                         window.open(googleAuthUrl, '_blank', 'noopener,noreferrer');
@@ -1516,20 +1515,98 @@
                 return;
             }
 
-            // Jika Client ID belum diisi, langsung redirect ke halaman pilih akun Google asli
-            const chooserUrl = emailHint
-                ? `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(emailHint)}&continue=${encodeURIComponent(window.location.href)}`
-                : `https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(window.location.href)}`;
+            // Jika Client ID belum diisi, buka panel konfigurasi & pemilih akun lokal
+            // agar tidak memicu error 400 dari accounts.google.com/AccountChooser
+            openGoogleAccountPicker();
+            const inputClientId = document.getElementById('input-google-client-id');
+            if (inputClientId) {
+                inputClientId.value = GOOGLE_OAUTH_CLIENT_ID || '';
+            }
+            showToast('Masukkan Google OAuth Client ID atau pilih akun terdaftar di bawah', 'info');
+        }
 
-            showToast('Membuka halaman pilih akun Google...', 'info');
+        function saveGoogleClientIdAndRedirect() {
+            const input = document.getElementById('input-google-client-id');
+            const val = (input ? input.value : '').trim();
+            if (!val || !val.includes('.apps.googleusercontent.com')) {
+                showToast('Format Client ID tidak valid. Harus berakhiran .apps.googleusercontent.com', 'info');
+                return;
+            }
+            GOOGLE_OAUTH_CLIENT_ID = val;
+            localStorage.setItem('it_helpdesk_google_client_id', val);
+            redirectToGoogleLogin();
+        }
+
+        function openGoogleChooserDirect() {
+            const clientId = (GOOGLE_OAUTH_CLIENT_ID || '').trim();
+            if (!clientId) {
+                showToast('Isi Google OAuth Client ID terlebih dahulu agar tidak error 400', 'info');
+                return;
+            }
+            const params = new URLSearchParams({
+                client_id: clientId,
+                redirect_uri: GOOGLE_OAUTH_REDIRECT_URI,
+                response_type: 'token id_token',
+                scope: GOOGLE_OAUTH_SCOPE,
+                prompt: 'select_account',
+                nonce: String(Date.now())
+            });
+            window.open(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`, '_blank', 'noopener,noreferrer');
+        }
+
+        async function handleGoogleOAuthCallback() {
             try {
-                if (window.top && window.top !== window.self) {
-                    window.open(chooserUrl, '_blank', 'noopener,noreferrer');
-                } else {
-                    window.location.href = chooserUrl;
+                const hash = window.location.hash;
+                if (!hash || (!hash.includes('id_token=') && !hash.includes('access_token='))) {
+                    return;
                 }
-            } catch (e) {
-                window.open(chooserUrl, '_blank', 'noopener,noreferrer');
+                const params = new URLSearchParams(hash.substring(1));
+                const idToken = params.get('id_token');
+                const accessToken = params.get('access_token');
+
+                let email = '';
+                let fullName = '';
+
+                if (idToken) {
+                    const parts = idToken.split('.');
+                    if (parts.length === 3) {
+                        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+                        email = (payload.email || '').toLowerCase();
+                        fullName = payload.name || email;
+                    }
+                } else if (accessToken) {
+                    const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                        headers: { Authorization: `Bearer ${accessToken}` }
+                    });
+                    if (resp.ok) {
+                        const info = await resp.json();
+                        email = (info.email || '').toLowerCase();
+                        fullName = info.name || email;
+                    }
+                }
+
+                // Bersihkan hash dari URL agar tidak terproses ulang saat refresh
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+
+                if (!email) return;
+
+                const matchedUser = userAccounts.find(u => (u.email || u.username || '').toLowerCase() === email);
+                if (matchedUser) {
+                    currentUser = {
+                        id: matchedUser.id,
+                        fullName: matchedUser.fullName || fullName,
+                        email: matchedUser.email || matchedUser.username,
+                        role: matchedUser.role,
+                        cryptoMethod: 'Google OAuth 2.0',
+                        cipherSample: 'google-oauth-verified'
+                    };
+                    sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+                    showToast(`Berhasil login via Google sebagai ${currentUser.fullName}`, 'success');
+                } else {
+                    showToast(`Email Google "${email}" belum terdaftar sebagai Petugas IT / Admin.`, 'info');
+                }
+            } catch (err) {
+                console.warn('Gagal memproses callback Google OAuth:', err);
             }
         }
 
