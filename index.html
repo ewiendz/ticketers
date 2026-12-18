@@ -1,28 +1,783 @@
-<!-- ... existing code ... -->
-                    <!-- Tombol Buat Tiket Baru & Login Admin di pojok kanan atas -->
-                    <div class="flex items-center gap-2">
-                        <button onclick="openCreateTicketModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-all">
-                            <i class="fa-solid fa-plus"></i>
-                            <span class="hidden sm:inline">Buat Tiket Baru</span>
-                        </button>
-                        <button id="btn-open-login" onclick="openLoginModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition-all">
-                            <i class="fa-solid fa-shield-halved text-blue-600"></i>
-                            <span class="hidden sm:inline">Login Petugas / Admin</span>
-                        </button>
-                        <!-- Tombol Refresh di pojok kanan atas -->
-                        <button id="btn-refresh-page" onclick="refreshApp()" title="Muat Ulang Halaman" aria-label="Refresh" class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 text-sm font-semibold shadow-sm transition-all">
-                            <i id="icon-refresh-page" class="fa-solid fa-rotate-right"></i>
-                        </button>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Helpdesk & Ticketing System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar / Header -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Logo & Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                    <i class="fa-solid fa-headset text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">IT Helpdesk</h1>
+                    <p class="text-[11px] font-medium text-slate-500 hidden sm:block">Sistem Layanan & Ticketing IT</p>
+                </div>
+            </div>
+
+            <!-- Tombol Buat Tiket Baru, Login Admin & Refresh di pojok kanan atas -->
+            <div class="flex items-center gap-2">
+                <button onclick="openCreateTicketModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">Buat Tiket Baru</span>
+                </button>
+                <button id="btn-open-login" onclick="openLoginModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                    <i class="fa-solid fa-shield-halved text-blue-600"></i>
+                    <span class="hidden sm:inline">Login Petugas / Admin</span>
+                </button>
+                <button id="btn-logout" onclick="logout()" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Keluar</span>
+                </button>
+                <button id="btn-refresh-page" onclick="refreshApp()" title="Muat Ulang Halaman" aria-label="Refresh" class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                    <i id="icon-refresh-page" class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- Banner Sambutan Pelapor -->
+        <section id="welcome-banner" class="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 p-6 sm:p-8 text-white shadow-lg shadow-blue-600/15">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm mb-3">
+                        <i class="fa-solid fa-circle-check text-emerald-300"></i> Layanan Dukungan IT Aktif
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ada kendala perangkat atau jaringan?</h2>
+                    <p class="mt-2 text-blue-100 text-sm sm:text-base leading-relaxed">
+                        Klik tombol <strong>Buat Tiket Baru</strong> di pojok kanan atas (di samping tombol Login Petugas / Admin) untuk melaporkan gangguan. Anda dapat memantau progres penanganan secara langsung melalui tabel di bawah.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-center backdrop-blur-sm">
+                        <div class="text-2xl font-extrabold" id="stat-total-banner">0</div>
+                        <div class="text-[11px] text-blue-100 font-medium">Total Tiket</div>
                     </div>
-<!-- ... existing code ... -->
-        // =====================================================================
-        // FITUR LOGIN VIA GOOGLE (REDIRECT OAUTH 2.0 KE ACCOUNTS.GOOGLE.COM)
-        // =====================================================================
+                    <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-center backdrop-blur-sm">
+                        <div class="text-2xl font-extrabold text-emerald-300" id="stat-done-banner">0</div>
+                        <div class="text-[11px] text-blue-100 font-medium">Selesai</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Info User Login (Hanya tampil jika Petugas / Admin sudah login) -->
+        <section id="auth-info-bar" class="hidden rounded-2xl bg-white border border-blue-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center" id="auth-avatar">A</div>
+                <div>
+                    <p class="text-sm font-bold text-slate-900">
+                        Selamat datang, <span id="auth-user-name">Admin</span>
+                        <span id="auth-user-role" class="ml-2 px-2 py-0.5 text-[11px] rounded-full bg-blue-100 text-blue-700 font-semibold">Administrator</span>
+                    </p>
+                    <p class="text-xs text-slate-500" id="auth-user-email">erwin.admin@perusahaan.co.id</p>
+                </div>
+            </div>
+            <div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg font-medium">
+                <i class="fa-solid fa-unlock-keyhole mr-1"></i> Mode Kelola Tiket Aktif
+            </div>
+        </section>
+
+        <!-- Kartu Statistik -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu</span>
+                    <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
+                </div>
+                <p id="stat-open" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Diproses</span>
+                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-spinner"></i></div>
+                </div>
+                <p id="stat-progress" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Selesai</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></div>
+                </div>
+                <p id="stat-resolved" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Prioritas Tinggi</span>
+                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                </div>
+                <p id="stat-high" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            </div>
+        </section>
+
+        <!-- Filter & Pencarian -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input id="search-input" type="text" oninput="renderTickets()" placeholder="Cari nomor tiket, judul, pelapor, atau kategori..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+            </div>
+            <div class="flex items-center gap-2">
+                <select id="filter-status" onchange="renderTickets()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    <option value="ALL">Semua Status</option>
+                    <option value="Menunggu">Menunggu</option>
+                    <option value="Diproses">Diproses</option>
+                    <option value="Selesai">Selesai</option>
+                </select>
+                <select id="filter-priority" onchange="renderTickets()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    <option value="ALL">Semua Prioritas</option>
+                    <option value="Rendah">Rendah</option>
+                    <option value="Sedang">Sedang</option>
+                    <option value="Tinggi">Tinggi</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Tabel Daftar Tiket -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                            <th class="px-5 py-3.5">No. Tiket</th>
+                            <th class="px-5 py-3.5">Judul & Kategori</th>
+                            <th class="px-5 py-3.5">Pelapor</th>
+                            <th class="px-5 py-3.5">Prioritas</th>
+                            <th class="px-5 py-3.5">Status</th>
+                            <th class="px-5 py-3.5">PIC IT</th>
+                            <th class="px-5 py-3.5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticket-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+            <div id="empty-state" class="hidden py-12 text-center text-slate-400">
+                <i class="fa-solid fa-ticket text-4xl mb-3 opacity-40"></i>
+                <p class="font-medium text-slate-600">Tidak ada tiket yang ditemukan</p>
+                <p class="text-xs mt-1">Coba ubah kata kunci pencarian atau buat tiket baru.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <span>&copy; 2026 IT Helpdesk & Ticketing System. All rights reserved.</span>
+            <span>Data tersimpan secara lokal di browser (LocalStorage).</span>
+        </div>
+    </footer>
+
+    <!-- Modal: Buat Tiket Baru -->
+    <div id="modal-create-ticket" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Buat Tiket Baru</h3>
+                    <p class="text-xs text-slate-500">Isi detail kendala IT yang Anda alami</p>
+                </div>
+                <button onclick="closeCreateTicketModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="submitNewTicket(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pelapor</label>
+                        <input id="input-reporter" required type="text" placeholder="Contoh: Rina Wijaya" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email / No. HP</label>
+                        <input id="input-contact" required type="text" placeholder="rina@perusahaan.co.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Kendala</label>
+                    <input id="input-title" required type="text" placeholder="Contoh: Koneksi WiFi lantai 2 terputus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                        <select id="input-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                            <option value="Jaringan / WiFi">Jaringan / WiFi</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Software">Software</option>
+                            <option value="Printer & Scanner">Printer & Scanner</option>
+                            <option value="Akun & Email">Akun & Email</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Prioritas</label>
+                        <select id="input-priority" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                            <option value="Rendah">Rendah</option>
+                            <option value="Sedang" selected>Sedang</option>
+                            <option value="Tinggi">Tinggi</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Detail</label>
+                    <textarea id="input-description" required rows="3" placeholder="Jelaskan kendala secara singkat dan jelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeCreateTicketModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all cursor-pointer">Kirim Tiket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Detail Tiket -->
+    <div id="modal-detail-ticket" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                <div>
+                    <span id="detail-id" class="text-xs font-bold text-blue-600">#TKT-1001</span>
+                    <h3 id="detail-title" class="text-lg font-extrabold text-slate-900 leading-tight">Judul Tiket</h3>
+                </div>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-sm">
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <div>
+                        <span class="text-[11px] font-bold text-slate-400 uppercase">Pelapor</span>
+                        <p id="detail-reporter" class="font-bold text-slate-800">-</p>
+                        <p id="detail-contact" class="text-xs text-slate-500">-</p>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold text-slate-400 uppercase">Kategori & Prioritas</span>
+                        <p id="detail-category" class="font-bold text-slate-800">-</p>
+                        <div id="detail-priority-badge" class="mt-0.5 text-xs"></div>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold text-slate-400 uppercase">Deskripsi Kendala</span>
+                    <p id="detail-description" class="mt-1 text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-200">-</p>
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold text-slate-400 uppercase">Catatan Penanganan IT</span>
+                    <p id="detail-note" class="mt-1 text-slate-700 bg-blue-50/60 p-3 rounded-xl border border-blue-100">-</p>
+                </div>
+
+                <!-- Panel Aksi Admin / Petugas IT -->
+                <div id="admin-action-panel" class="hidden pt-4 border-t border-slate-200 space-y-3">
+                    <p class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Kelola Tiket (Mode Petugas / Admin)</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                            <select id="edit-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="Menunggu">Menunggu</option>
+                                <option value="Diproses">Diproses</option>
+                                <option value="Selesai">Selesai</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">PIC IT</label>
+                            <select id="edit-pic" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="Belum Ditugaskan">Belum Ditugaskan</option>
+                                <option value="Erwin (Admin IT)">Erwin (Admin IT)</option>
+                                <option value="Dimas Saputra (Network)">Dimas Saputra (Network)</option>
+                                <option value="Andi Pratama (SysAdmin)">Andi Pratama (SysAdmin)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Update Catatan Penanganan</label>
+                        <textarea id="edit-note" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                        <button type="button" onclick="deleteCurrentTicket()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-trash mr-1"></i> Hapus
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="sendFeedbackEmail()" class="px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-envelope mr-1"></i> Email Pelapor
+                            </button>
+                            <button type="button" onclick="saveTicketUpdate()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Login Petugas IT & Admin -->
+    <div id="modal-login" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900 leading-tight">Login Petugas IT & Admin</h3>
+                        <p class="text-xs text-slate-500">Masuk menggunakan Email & Password terdaftar</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <!-- Form Login Default -->
+                <form id="form-login-default" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+                        <input id="login-email" required type="email" placeholder="erwin.admin@perusahaan.co.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-slate-700">Password</label>
+                            <button type="button" onclick="showForgotPasswordForm()" class="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer">
+                                Lupa Password?
+                            </button>
+                        </div>
+                        <input id="login-password" required type="password" placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all cursor-pointer">
+                        Masuk ke Dashboard
+                    </button>
+
+                    <div class="relative flex items-center py-1">
+                        <div class="flex-grow border-t border-slate-200"></div>
+                        <span class="flex-shrink mx-3 text-xs text-slate-400 font-medium">atau</span>
+                        <div class="flex-grow border-t border-slate-200"></div>
+                    </div>
+
+                    <!-- Tombol Masuk dengan Google -->
+                    <button type="button" onclick="redirectToGoogleLogin()" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4">
+                        <span>Masuk dengan Google</span>
+                    </button>
+                </form>
+
+                <!-- Form Lupa / Reset Password -->
+                <form id="form-forgot-password" onsubmit="handleResetPasswordSubmit(event)" class="hidden space-y-4">
+                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-800 leading-relaxed">
+                        <i class="fa-solid fa-circle-info mr-1"></i>
+                        Masukkan email Petugas IT / Admin yang terdaftar untuk membuat password baru.
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email Terdaftar</label>
+                        <input id="reset-email" required type="email" placeholder="erwin.admin@perusahaan.co.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Password Baru</label>
+                        <input id="reset-new-password" required minlength="6" type="password" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Password Baru</label>
+                        <input id="reset-confirm-password" required minlength="6" type="password" placeholder="Ulangi password baru" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all cursor-pointer">
+                        Simpan Password Baru
+                    </button>
+                    <button type="button" onclick="backToLoginForm()" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Login
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2"></div>
+
+    <script>
+        const STORAGE_KEY_TICKETS = 'it_helpdesk_tickets_v1';
+        const STORAGE_KEY_AUTH = 'it_helpdesk_auth_v1';
+        const STORAGE_KEY_USERS = 'it_helpdesk_users_v1';
+        const GOOGLE_OAUTH_CLIENT_ID = ''; // Isi Client ID asli (.apps.googleusercontent.com) jika ingin OAuth 2.0 penuh
+
+        const DEFAULT_USERS = [
+            { name: 'Erwin (Admin IT)', email: 'erwin.admin@perusahaan.co.id', password: 'admin123', role: 'Administrator' },
+            { name: 'Dimas Saputra (Network)', email: 'dimas.net@perusahaan.co.id', password: 'it123', role: 'Petugas IT' },
+            { name: 'Andi Pratama (SysAdmin)', email: 'andi.sys@perusahaan.co.id', password: 'it123', role: 'Petugas IT' }
+        ];
+        let USERS = [...DEFAULT_USERS];
+
+        const DEFAULT_TICKETS = [
+            {
+                id: 'TKT-1001',
+                title: 'Koneksi WiFi lantai 2 sering terputus',
+                category: 'Jaringan / WiFi',
+                priority: 'Tinggi',
+                status: 'Diproses',
+                reporter: 'Rina Wijaya',
+                contact: 'rina.wijaya@perusahaan.co.id',
+                pic: 'Dimas Saputra (Network)',
+                description: 'Sejak pagi ini WiFi di ruang meeting lantai 2 terus putus-nyambung setiap 5 menit.',
+                note: 'Sedang pengecekan Access Point lantai 2.',
+                createdAt: '18 Des 2026, 09:15'
+            },
+            {
+                id: 'TKT-1002',
+                title: 'Instalasi Microsoft Excel & PDF Reader',
+                category: 'Software',
+                priority: 'Sedang',
+                status: 'Menunggu',
+                reporter: 'Budi Santoso',
+                contact: 'budi.santoso@perusahaan.co.id',
+                pic: 'Belum Ditugaskan',
+                description: 'Mohon bantuan instalasi aplikasi office pada laptop baru divisi Finance.',
+                note: 'Menunggu penugasan teknisi.',
+                createdAt: '18 Des 2026, 10:30'
+            },
+            {
+                id: 'TKT-1003',
+                title: 'Printer HRD tidak bisa mencetak warna',
+                category: 'Printer & Scanner',
+                priority: 'Rendah',
+                status: 'Selesai',
+                reporter: 'Siti Aminah',
+                contact: 'siti.aminah@perusahaan.co.id',
+                pic: 'Andi Pratama (SysAdmin)',
+                description: 'Hasil cetak keluar hitam putih saja padahal tinta warna masih ada.',
+                note: 'Head cleaning dan pembaruan driver selesai dilakukan.',
+                createdAt: '17 Des 2026, 14:20'
+            }
+        ];
+
+        let tickets = [];
+        let currentUser = null;
+        let activeTicketId = null;
+
+        function loadState() {
+            try {
+                const savedUsers = localStorage.getItem(STORAGE_KEY_USERS);
+                USERS = savedUsers ? JSON.parse(savedUsers) : [...DEFAULT_USERS];
+                const savedTickets = localStorage.getItem(STORAGE_KEY_TICKETS);
+                tickets = savedTickets ? JSON.parse(savedTickets) : DEFAULT_TICKETS;
+                const savedAuth = localStorage.getItem(STORAGE_KEY_AUTH);
+                currentUser = savedAuth ? JSON.parse(savedAuth) : null;
+            } catch (e) {
+                USERS = [...DEFAULT_USERS];
+                tickets = DEFAULT_TICKETS;
+                currentUser = null;
+            }
+        }
+
+        function saveTickets() {
+            localStorage.setItem(STORAGE_KEY_TICKETS, JSON.stringify(tickets));
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function applyAuthenticatedUI() {
+            const btnLogin = document.getElementById('btn-open-login');
+            const btnLogout = document.getElementById('btn-logout');
+            const authBar = document.getElementById('auth-info-bar');
+
+            if (currentUser) {
+                btnLogin.classList.add('hidden');
+                btnLogout.classList.remove('hidden');
+                authBar.classList.remove('hidden');
+                document.getElementById('auth-user-name').textContent = currentUser.name;
+                document.getElementById('auth-user-role').textContent = currentUser.role;
+                document.getElementById('auth-user-email').textContent = currentUser.email;
+                document.getElementById('auth-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            } else {
+                btnLogin.classList.remove('hidden');
+                btnLogout.classList.add('hidden');
+                authBar.classList.add('hidden');
+            }
+        }
+
+        function renderTickets() {
+            const tbody = document.getElementById('ticket-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const fStatus = document.getElementById('filter-status').value;
+            const fPriority = document.getElementById('filter-priority').value;
+
+            const filtered = tickets.filter(t => {
+                const matchQ = !q ||
+                    t.id.toLowerCase().includes(q) ||
+                    t.title.toLowerCase().includes(q) ||
+                    t.reporter.toLowerCase().includes(q) ||
+                    t.category.toLowerCase().includes(q);
+                const matchS = fStatus === 'ALL' || t.status === fStatus;
+                const matchP = fPriority === 'ALL' || t.priority === fPriority;
+                return matchQ && matchS && matchP;
+            });
+
+            // Update stats
+            document.getElementById('stat-total-banner').textContent = tickets.length;
+            const openCount = tickets.filter(t => t.status === 'Menunggu').length;
+            const progCount = tickets.filter(t => t.status === 'Diproses').length;
+            const doneCount = tickets.filter(t => t.status === 'Selesai').length;
+            const highCount = tickets.filter(t => t.priority === 'Tinggi').length;
+
+            document.getElementById('stat-open').textContent = openCount;
+            document.getElementById('stat-progress').textContent = progCount;
+            document.getElementById('stat-resolved').textContent = doneCount;
+            document.getElementById('stat-done-banner').textContent = doneCount;
+            document.getElementById('stat-high').textContent = highCount;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            const priorityBadge = (p) => {
+                if (p === 'Tinggi') return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Tinggi</span>';
+                if (p === 'Sedang') return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Sedang</span>';
+                return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Rendah</span>';
+            };
+
+            const statusBadge = (s) => {
+                if (s === 'Selesai') return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check mr-1"></i>Selesai</span>';
+                if (s === 'Diproses') return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700"><i class="fa-solid fa-spinner mr-1"></i>Diproses</span>';
+                return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Menunggu</span>';
+            };
+
+            tbody.innerHTML = filtered.map(t => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-4 whitespace-nowrap font-bold text-blue-600">${t.id}</td>
+                    <td class="px-5 py-4">
+                        <div class="font-bold text-slate-900">${t.title}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">${t.category} &bull; ${t.createdAt}</div>
+                    </td>
+                    <td class="px-5 py-4">
+                        <div class="font-medium text-slate-800">${t.reporter}</div>
+                        <div class="text-xs text-slate-400">${t.contact}</div>
+                    </td>
+                    <td class="px-5 py-4 whitespace-nowrap">${priorityBadge(t.priority)}</td>
+                    <td class="px-5 py-4 whitespace-nowrap">${statusBadge(t.status)}</td>
+                    <td class="px-5 py-4 whitespace-nowrap text-xs font-medium text-slate-600">${t.pic}</td>
+                    <td class="px-5 py-4 whitespace-nowrap text-right">
+                        <button onclick="openDetailModal('${t.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-bold transition-all cursor-pointer">
+                            Detail
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Modal Buat Tiket
+        function openCreateTicketModal() {
+            document.getElementById('modal-create-ticket').classList.remove('hidden');
+        }
+        function closeCreateTicketModal() {
+            document.getElementById('modal-create-ticket').classList.add('hidden');
+        }
+
+        function submitNewTicket(e) {
+            e.preventDefault();
+            const nextNum = 1001 + tickets.length;
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            const newTicket = {
+                id: `TKT-${nextNum}`,
+                title: document.getElementById('input-title').value.trim(),
+                category: document.getElementById('input-category').value,
+                priority: document.getElementById('input-priority').value,
+                status: 'Menunggu',
+                reporter: document.getElementById('input-reporter').value.trim(),
+                contact: document.getElementById('input-contact').value.trim(),
+                pic: 'Belum Ditugaskan',
+                description: document.getElementById('input-description').value.trim(),
+                note: 'Tiket baru dibuat, menunggu penanganan petugas IT.',
+                createdAt: formattedDate
+            };
+
+            tickets.unshift(newTicket);
+            saveTickets();
+            renderTickets();
+            e.target.reset();
+            closeCreateTicketModal();
+            showToast(`Tiket ${newTicket.id} berhasil dikirim!`, 'success');
+        }
+
+        // Modal Detail Tiket
+        function openDetailModal(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (!ticket) return;
+            activeTicketId = id;
+
+            document.getElementById('detail-id').textContent = `#${ticket.id}`;
+            document.getElementById('detail-title').textContent = ticket.title;
+            document.getElementById('detail-reporter').textContent = ticket.reporter;
+            document.getElementById('detail-contact').textContent = ticket.contact;
+            document.getElementById('detail-category').textContent = ticket.category;
+            document.getElementById('detail-description').textContent = ticket.description;
+            document.getElementById('detail-note').textContent = ticket.note || '-';
+            document.getElementById('detail-priority-badge').innerHTML = `<span class="font-bold text-slate-800">${ticket.priority}</span>`;
+
+            const adminPanel = document.getElementById('admin-action-panel');
+            if (currentUser) {
+                adminPanel.classList.remove('hidden');
+                document.getElementById('edit-status').value = ticket.status;
+                document.getElementById('edit-pic').value = ticket.pic;
+                document.getElementById('edit-note').value = ticket.note;
+            } else {
+                adminPanel.classList.add('hidden');
+            }
+
+            document.getElementById('modal-detail-ticket').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('modal-detail-ticket').classList.add('hidden');
+            activeTicketId = null;
+        }
+
+        function saveTicketUpdate() {
+            const idx = tickets.findIndex(t => t.id === activeTicketId);
+            if (idx === -1) return;
+            tickets[idx].status = document.getElementById('edit-status').value;
+            tickets[idx].pic = document.getElementById('edit-pic').value;
+            tickets[idx].note = document.getElementById('edit-note').value.trim();
+            saveTickets();
+            renderTickets();
+            document.getElementById('detail-note').textContent = tickets[idx].note;
+            showToast(`Tiket ${tickets[idx].id} berhasil diperbarui!`, 'success');
+        }
+
+        function deleteCurrentTicket() {
+            if (!activeTicketId) return;
+            tickets = tickets.filter(t => t.id !== activeTicketId);
+            saveTickets();
+            renderTickets();
+            closeDetailModal();
+            showToast('Tiket berhasil dihapus.', 'info');
+        }
+
+        function sendFeedbackEmail() {
+            const ticket = tickets.find(t => t.id === activeTicketId);
+            if (!ticket) return;
+            const emailMatch = ticket.contact.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+            if (!emailMatch) {
+                showToast('Alamat email pelapor tidak ditemukan pada kolom kontak.', 'error');
+                return;
+            }
+            const to = emailMatch[0];
+            const subject = encodeURIComponent(`[IT Helpdesk] Update Tiket #${ticket.id} - ${ticket.title}`);
+            const body = encodeURIComponent(
+                `Halo ${ticket.reporter},\n\n` +
+                `Berikut adalah update terbaru untuk tiket Anda:\n` +
+                `- No. Tiket: #${ticket.id}\n` +
+                `- Status: ${document.getElementById('edit-status').value}\n` +
+                `- PIC IT: ${document.getElementById('edit-pic').value}\n` +
+                `- Catatan Penanganan: ${document.getElementById('edit-note').value || ticket.note}\n\n` +
+                `Terima kasih,\nTim IT Helpdesk`
+            );
+            window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+            showToast(`Membuka draf email ke ${to}...`, 'info');
+        }
+
+        // Login & Google Redirect
+        function openLoginModal() {
+            backToLoginForm();
+            document.getElementById('modal-login').classList.remove('hidden');
+        }
+        function closeLoginModal() {
+            document.getElementById('modal-login').classList.add('hidden');
+        }
+
+        function showForgotPasswordForm() {
+            document.getElementById('form-login-default').classList.add('hidden');
+            document.getElementById('form-forgot-password').classList.remove('hidden');
+            const currentEmail = document.getElementById('login-email').value.trim();
+            if (currentEmail) {
+                document.getElementById('reset-email').value = currentEmail;
+            }
+        }
+
+        function backToLoginForm() {
+            const loginForm = document.getElementById('form-login-default');
+            const forgotForm = document.getElementById('form-forgot-password');
+            if (loginForm) loginForm.classList.remove('hidden');
+            if (forgotForm) forgotForm.classList.add('hidden');
+        }
+
+        function handleResetPasswordSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('reset-email').value.trim().toLowerCase();
+            const newPass = document.getElementById('reset-new-password').value;
+            const confirmPass = document.getElementById('reset-confirm-password').value;
+
+            const userIdx = USERS.findIndex(u => u.email.toLowerCase() === email);
+            if (userIdx === -1) {
+                showToast('Email tidak ditemukan dalam daftar Petugas IT / Admin!', 'error');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showToast('Konfirmasi password baru tidak cocok!', 'error');
+                return;
+            }
+
+            USERS[userIdx].password = newPass;
+            localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(USERS));
+            document.getElementById('login-email').value = USERS[userIdx].email;
+            document.getElementById('login-password').value = '';
+            e.target.reset();
+            backToLoginForm();
+            showToast('Password berhasil direset! Silakan login dengan password baru.', 'success');
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const user = USERS.find(u => u.email.toLowerCase() === email && u.password === password);
+            if (!user) {
+                showToast('Email atau password salah!', 'error');
+                return;
+            }
+            currentUser = user;
+            localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(currentUser));
+            applyAuthenticatedUI();
+            closeLoginModal();
+            showToast(`Berhasil login sebagai ${user.name}`, 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEY_AUTH);
+            applyAuthenticatedUI();
+            showToast('Anda telah keluar dari mode Admin.', 'info');
+        }
+
         function refreshApp() {
             const icon = document.getElementById('icon-refresh-page');
-            if (icon) {
-                icon.classList.add('fa-spin');
-            }
+            if (icon) icon.classList.add('fa-spin');
             showToast('Memuat ulang halaman...', 'info');
             setTimeout(() => {
                 window.location.reload();
@@ -30,4 +785,21 @@
         }
 
         function redirectToGoogleLogin() {
-<!-- ... existing code ... -->
+            if (GOOGLE_OAUTH_CLIENT_ID) {
+                const redirectUri = encodeURIComponent(window.location.href.split('#')[0]);
+                const scope = encodeURIComponent('openid email profile');
+                window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_OAUTH_CLIENT_ID}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}&prompt=select_account`;
+            } else {
+                window.open('https://accounts.google.com/AccountChooser', '_blank', 'noopener,noreferrer');
+                showToast('Membuka halaman pilih akun Google di tab baru...', 'info');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyAuthenticatedUI();
+            renderTickets();
+        });
+    </script>
+</body>
+</html>
