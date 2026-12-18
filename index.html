@@ -1516,73 +1516,20 @@
                 return;
             }
 
-            // Jika Client ID belum diisi, tampilkan panel konfigurasi & pemilih akun simulasi
-            const inputClient = document.getElementById('input-google-client-id');
-            if (inputClient) inputClient.value = GOOGLE_OAUTH_CLIENT_ID;
-            openGoogleAccountPicker();
-        }
+            // Jika Client ID belum diisi, langsung redirect ke halaman pilih akun Google asli
+            const chooserUrl = emailHint
+                ? `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(emailHint)}&continue=${encodeURIComponent(window.location.href)}`
+                : `https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(window.location.href)}`;
 
-        function openGoogleChooserDirect() {
-            const emailHint = document.getElementById('login-username').value.trim();
-            const url = emailHint
-                ? `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(emailHint)}&continue=https://mail.google.com/`
-                : 'https://accounts.google.com/AccountChooser';
-            window.open(url, '_blank', 'noopener,noreferrer');
-            showToast('Membuka halaman pilih akun Google di tab baru...', 'info');
-        }
-
-        function saveGoogleClientIdAndRedirect() {
-            const val = document.getElementById('input-google-client-id').value.trim();
-            if (!val) {
-                showToast('Masukkan Google OAuth Client ID terlebih dahulu', 'info');
-                return;
-            }
-            GOOGLE_OAUTH_CLIENT_ID = val;
-            localStorage.setItem('it_helpdesk_google_client_id', val);
-            redirectToGoogleLogin();
-        }
-
-        async function handleGoogleOAuthCallback() {
-            const hash = window.location.hash;
-            if (!hash || !hash.includes('id_token=')) return;
-
+            showToast('Membuka halaman pilih akun Google...', 'info');
             try {
-                const params = new URLSearchParams(hash.substring(1));
-                const idToken = params.get('id_token');
-                if (!idToken) return;
-
-                // Decode payload JWT id_token dari Google
-                const payloadBase64 = idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-                const payload = JSON.parse(atob(payloadBase64));
-                const googleEmail = (payload.email || '').toLowerCase();
-                const googleName = payload.name || googleEmail;
-
-                // Bersihkan URL hash setelah dibaca
-                window.history.replaceState(null, '', window.location.pathname + window.location.search);
-
-                const matchedUser = userAccounts.find(u => (u.email || u.username || '').toLowerCase() === googleEmail);
-                if (!matchedUser) {
-                    openLoginModal();
-                    const errBox = document.getElementById('login-error-msg');
-                    const errText = document.getElementById('login-error-text');
-                    errText.textContent = `Akun Google (${googleEmail}) belum terdaftar sebagai Petugas IT / Admin.`;
-                    errBox.classList.remove('hidden');
-                    return;
+                if (window.top && window.top !== window.self) {
+                    window.open(chooserUrl, '_blank', 'noopener,noreferrer');
+                } else {
+                    window.location.href = chooserUrl;
                 }
-
-                currentUser = {
-                    id: matchedUser.id,
-                    fullName: googleName,
-                    email: googleEmail,
-                    role: matchedUser.role,
-                    cryptoMethod: 'Google OAuth 2.0',
-                    cipherSample: 'google-redirect-verified'
-                };
-                sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
-                applyAuthenticatedUI();
-                showToast(`Berhasil login dengan Google sebagai ${currentUser.fullName}`, 'success');
-            } catch (err) {
-                console.error('Gagal memproses callback Google OAuth:', err);
+            } catch (e) {
+                window.open(chooserUrl, '_blank', 'noopener,noreferrer');
             }
         }
 
