@@ -373,33 +373,29 @@
                 <form id="form-forgot-password" onsubmit="handleResetPasswordSubmit(event)" class="hidden space-y-4">
                     <div class="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-800 leading-relaxed">
                         <i class="fa-solid fa-circle-info mr-1"></i>
-                <!-- Form Buat Akun Tiket Baru (Masuk via Google sebagai Petugas IT) -->
-                <form id="form-google-register" onsubmit="handleGoogleRegisterSubmit(event)" class="hidden space-y-4">
-                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-800 leading-relaxed flex items-start gap-2">
-                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4 mt-0.5 shrink-0">
-                        <span>Email Google Anda belum terdaftar. Lengkapi data di bawah untuk mendaftar sebagai <strong>Petugas IT</strong>.</span>
+                        Masukkan email terdaftar dan buat password baru Anda.
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
-                        <input id="google-reg-name" required type="text" placeholder="Contoh: Rina Wijaya" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email Terdaftar</label>
+                        <input id="reset-email" required type="email" placeholder="erwin.admin@perusahaan.co.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Email Google</label>
-                        <input id="google-reg-email" required type="email" placeholder="nama@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Password Baru</label>
+                        <input id="reset-new-password" required type="password" placeholder="Masukkan password baru" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     </div>
                     <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all cursor-pointer">
-                        Daftar & Masuk sebagai Petugas IT
+                        Simpan Password Baru
                     </button>
                     <button type="button" onclick="backToLoginForm()" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer">
                         <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Login
                     </button>
                 </form>
 
-                <!-- Form Buat Akun Tiket Baru (Masuk via Google sebagai Pelapor) -->
+                <!-- Form Buat Akun / Validasi Akun Google (Petugas IT) -->
                 <form id="form-google-register" onsubmit="handleGoogleRegisterSubmit(event)" class="hidden space-y-4">
-                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-800 leading-relaxed flex items-start gap-2">
+                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-800 leading-relaxed flex items-start gap-2">
                         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4 mt-0.5 shrink-0">
-                        <span>Buat akun tiket baru untuk masuk dan melapor sebagai <strong>Pelapor</strong>.</span>
+                        <span>Masukkan akun Google Anda. Jika sudah terdaftar akan langsung masuk ke menu ticketing, jika belum akan didaftarkan sebagai <strong>Petugas IT</strong>.</span>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
@@ -410,7 +406,7 @@
                         <input id="google-reg-email" required type="email" placeholder="nama@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     </div>
                     <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all cursor-pointer">
-                        Buat Akun & Masuk sebagai Pelapor
+                        Lanjutkan dengan Akun Google
                     </button>
                     <button type="button" onclick="backToLoginForm()" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer">
                         <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Login
