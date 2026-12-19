@@ -95,7 +95,7 @@
         </section>
 
         <!-- Kartu Statistik -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <section id="stats-section" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu</span>
@@ -127,7 +127,7 @@
         </section>
 
         <!-- Filter & Pencarian -->
-        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <section id="filter-section" class="hidden bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div class="relative flex-1">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                 <input id="search-input" type="text" oninput="renderTickets()" placeholder="Cari nomor tiket, judul, pelapor, atau kategori..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
@@ -149,7 +149,7 @@
         </section>
 
         <!-- Tabel Daftar Tiket -->
-        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <section id="ticket-table-section" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -500,11 +500,17 @@
             const btnLogin = document.getElementById('btn-open-login');
             const btnLogout = document.getElementById('btn-logout');
             const authBar = document.getElementById('auth-info-bar');
+            const statsSection = document.getElementById('stats-section');
+            const filterSection = document.getElementById('filter-section');
+            const tableSection = document.getElementById('ticket-table-section');
 
             if (currentUser) {
                 btnLogin.classList.add('hidden');
                 btnLogout.classList.remove('hidden');
                 authBar.classList.remove('hidden');
+                statsSection.classList.remove('hidden');
+                filterSection.classList.remove('hidden');
+                tableSection.classList.remove('hidden');
                 document.getElementById('auth-user-name').textContent = currentUser.name;
                 document.getElementById('auth-user-role').textContent = currentUser.role;
                 document.getElementById('auth-user-email').textContent = currentUser.email;
@@ -513,6 +519,9 @@
                 btnLogin.classList.remove('hidden');
                 btnLogout.classList.add('hidden');
                 authBar.classList.add('hidden');
+                statsSection.classList.add('hidden');
+                filterSection.classList.add('hidden');
+                tableSection.classList.add('hidden');
             }
         }
 
@@ -766,6 +775,7 @@
             applyAuthenticatedUI();
             closeLoginModal();
             showToast(`Berhasil login sebagai ${user.name}`, 'success');
+            document.getElementById('ticket-table-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function logout() {
@@ -785,13 +795,51 @@
         }
 
         function redirectToGoogleLogin() {
-            if (GOOGLE_OAUTH_CLIENT_ID) {
+            if (GOOGLE_OAUTH_CLIENT_ID && GOOGLE_OAUTH_CLIENT_ID.trim() !== '') {
                 const redirectUri = encodeURIComponent(window.location.href.split('#')[0]);
                 const scope = encodeURIComponent('openid email profile');
-                window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_OAUTH_CLIENT_ID}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}&prompt=select_account`;
+                window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_OAUTH_CLIENT_ID.trim()}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}&prompt=select_account`;
             } else {
-                window.open('https://accounts.google.com/AccountChooser', '_blank', 'noopener,noreferrer');
-                showToast('Membuka halaman pilih akun Google di tab baru...', 'info');
+                showToast('Isi GOOGLE_OAUTH_CLIENT_ID di kode index.html agar Google otomatis kembali ke menu tiket.', 'error');
+            }
+        }
+
+        // Menangani callback otomatis dari Google OAuth 2.0 setelah user memilih akun Google
+        async function handleGoogleOAuthCallback() {
+            const hash = window.location.hash;
+            if (!hash || !hash.includes('access_token=')) return;
+
+            const params = new URLSearchParams(hash.substring(1));
+            const accessToken = params.get('access_token');
+            if (!accessToken) return;
+
+            try {
+                // Ambil profil akun Google yang dipilih
+                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                    headers: { Authorization: `Bearer ${accessToken}` }
+                });
+                if (!res.ok) throw new Error('Gagal mengambil profil Google.');
+                const profile = await res.json();
+
+                // Cocokkan dengan daftar Petugas/Admin terdaftar, atau login langsung sebagai Petugas IT
+                const matched = USERS.find(u => u.email.toLowerCase() === (profile.email || '').toLowerCase());
+                currentUser = matched || {
+                    name: profile.name || profile.email.split('@')[0],
+                    email: profile.email,
+                    role: 'Petugas IT'
+                };
+
+                localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(currentUser));
+                // Bersihkan token dari URL agar rapi
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+
+                applyAuthenticatedUI();
+                closeLoginModal();
+                renderTickets();
+                showToast(`Berhasil login sebagai ${currentUser.name} (${currentUser.role})`, 'success');
+                document.getElementById('ticket-table-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (err) {
+                showToast('Gagal memverifikasi login Google. Silakan coba lagi.', 'error');
             }
         }
 
@@ -799,6 +847,7 @@
             loadState();
             applyAuthenticatedUI();
             renderTickets();
+            handleGoogleOAuthCallback();
         });
     </script>
 </body>
